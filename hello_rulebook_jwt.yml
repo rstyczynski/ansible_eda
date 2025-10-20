@@ -1,0 +1,22 @@
+---
+- name: Hello Webhook Rulebook
+  hosts: localhost
+  sources:
+    - name: Listen for HTTP Post
+      ansible.eda.webhook:
+        port: 5050
+        token: "test-token"
+  rules:
+    - name: Trigger if JWT header is present
+      condition: event.meta.headers['X-Auth-Token'] is defined
+      action:
+        run_playbook:
+          name: hello_playbook_jwt.yml
+          extra_vars:
+            event: "{{ event }}"
+
+    - name: Dump Event
+      condition: event.payload is defined
+      action:
+        debug:
+          msg: "{{ event }}"

@@ -1,0 +1,21 @@
+---
+- name: Hello Webhook Rulebook
+  hosts: localhost
+  sources:
+    - name: Listen for HTTP Post
+      ansible.eda.webhook:
+        port: 8081
+  rules:
+    - name: Trigger playbook
+      condition: true
+      action:
+        run_playbook:
+          name: hello_playbook.yml
+          extra_vars:
+            event: "{{ event }}"
+
+    - name: Dump Event
+      condition: event.payload is defined
+      action:
+        debug:
+          msg: "{{ event }}"

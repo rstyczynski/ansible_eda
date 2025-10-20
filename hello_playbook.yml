@@ -1,0 +1,12 @@
+- name: Hello
+  hosts: localhost
+  gather_facts: false
+  
+  vars:
+    jwt_token: >-
+      {{ (event.meta.headers['X-Auth-Token']) if (event is defined and 'X-Auth-Token' in event.meta.headers) else '' }}
+
+  tasks:
+    - name: Debug full event object
+      ansible.builtin.debug:
+        var: event

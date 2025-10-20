@@ -1,0 +1,36 @@
+- name: Hello JWT
+  hosts: localhost
+  gather_facts: false
+  vars:
+    jwt_token: >-
+      {{ (event.meta.headers['X-Auth-Token']) if (event is defined and 'X-Auth-Token' in event.meta.headers) else '' }}
+
+  tasks:
+
+    - name: Show extracted JWT token
+      ansible.builtin.debug:
+        msg: "Extracted token: {{ jwt_token }}"
+
+    - name: Debug full event object
+      ansible.builtin.debug:
+        var: event
+
+    - name: Validate JWT using Python script
+      ansible.builtin.command: >
+        python3 validate_token.py "{{ jwt_token }}"
+      register: token_validation
+      changed_when: false
+      failed_when: false
+
+    - name: Fail if token is invalid
+      ansible.builtin.fail:
+        msg: "Token is invalid or expired"
+      when: token_validation.rc != 0
+
+    - name: Parse decoded JWT claims
+      ansible.builtin.set_fact:
+        jwt_claims: "{{ token_validation.stdout | from_json }}"
+
+    - name: Say Hello
+      ansible.builtin.debug:
+        msg: "Hello {{ jwt_claims.sub }}! Your token is valid until {{ jwt_claims.exp }}."
